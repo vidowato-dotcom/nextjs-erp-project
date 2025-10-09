@@ -1,0 +1,245 @@
+'use client'
+
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { Config } from "@/app/Config"
+import axios from "axios"
+import Swal from "sweetalert2"
+import Modal from "@/app/erp/components/Modal"
+
+interface User {
+    id: number
+    email: string
+    username: string
+    role: string
+}
+
+export default function EditUser() {
+    const [users, setUsers] = useState<User[]>([])
+    const [showModal, setShowModal] = useState(false)
+    const [editingUser, setEditingUser] = useState<User | null>(null)
+    const [email, setEmail] = useState('')
+    const [username, setUsername] = useState('')
+    const [password, setPassword] = useState('')
+    const [role, setRole] = useState('')
+
+
+    useEffect(() => {
+        fetchUsers()
+    }, [])
+
+    const fetchUsers = async () => {
+        try {
+            const url = `${Config.apiUrl}/api/users`
+            const token = localStorage.getItem(Config.tokenKey)
+            const response = await axios.get(url, {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            })
+            if (response.status === 200) {
+                setUsers(response.data)
+            }
+        }
+        catch (error) {
+            console.log(error)
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'ไม่สามารถดึงข้อมูลผู้ใช้งานได้'
+            })
+        }
+    }
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        try {
+            const url = editingUser ? `${Config.apiUrl}/api/users/admin-edit/${editingUser.id}`
+                : `${Config.apiUrl}/api/users/admin-create`
+            const token = localStorage.getItem(Config.tokenKey)
+            const payload = {
+                id: editingUser?.id || null,
+                username: username,
+                email: email,
+                password: password,
+                role: role
+            }
+            const headers = {
+                'Authorization': 'Bearer ' + token
+            }
+            const response = await axios.post(url, payload, { headers })
+            if (response.status === 200) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success',
+                    text: editingUser ? 'แก้ไขข้อมูลผู้ใช้งานได้' : 'สร้างผู้ใช้งานได้'
+                })
+                setShowModal(false)
+                setEditingUser(null)
+                setEmail('')
+                setUsername('')
+                setPassword('')
+                fetchUsers()
+            }
+        } catch (error) {
+            console.log(error)
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'ไม่สามารถสร้างผู้ใช้งานได้'
+            })
+        }
+    }
+
+    const handleDelete = async (id: number) => {
+        try {
+            const result = await Swal.fire({
+                title: 'ยืนยัน',
+                text: 'คุณต้องการลบผู้ใช้งานนี้หรือไม่',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'ยืนยัน',
+                cancelButtonText: 'ยกเลิก'
+            })
+
+            if (result.isConfirmed) {
+                const url = `${Config.apiUrl}/api/users/admin-delete/${id}`
+                const token = localStorage.getItem(Config.tokenKey)
+                const headers = {
+                    'Authorization': 'Bearer ' + token
+                }
+                const response = await axios.delete(url, { headers })
+                if (response.status === 200) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: 'ลบผู้ใช้งานได้',
+                        timer: 1500
+                    })
+                    fetchUsers()
+                }
+            }
+        } catch (error) {
+            console.log(error)
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'ไม่สามารถลบผู้ใช้งานได้'
+            })
+        }
+    }
+
+    const handleEdit = (user: User) => {
+        setEditingUser(user)
+        setEmail(user.email)
+        setUsername(user.username)
+        setPassword('')
+        setRole(user.role)
+        setShowModal(true)
+    }
+
+    return (
+        <div className="container mx-auto">
+            <h1 className="text-2xl font-bold mb-5">จัดการผู้ใช้งานระบบ</h1>
+
+            <div className="flex justify-between items-center mb-6">
+                <button className="button-add"
+                    onClick={() => {
+                        setEditingUser(null)
+                        setEmail('')
+                        setUsername('')
+                        setPassword('')
+                        setRole('employee')
+                        setShowModal(true)
+                    }}
+                >
+                    <i className="fas fa-plus mr-2"></i>
+                    เพิ่มผู้ใช้งาน
+                </button>
+            </div>
+
+            <div className="bg-white shadow-md rounded-lg overflow-hidden">
+                <table className="w-full table">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th className="w-[120px]">Username</th>
+                            <th>ระดับการใช้งาน</th>
+                            <th className="text-right" style={{ width: '100px' }}>&nbsp;</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {users.map(user => (
+                            <tr key={user.id}>
+                                <td>{user.email}</td>
+                                <td>{user.username}</td>
+                                <td>{user.role}</td>
+                                <td className="text-right">
+                                    <button className="table-action-btn table-edit-btn mr-2"
+                                        onClick={() => handleEdit(user)}
+                                    >
+                                        <i className="fas fa-edit"></i>
+                                    </button>
+                                    <button className="table-action-btn table-delete-btn"
+                                        onClick={() => handleDelete(user.id)}
+                                    >
+                                        <i className="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            {showModal && (
+                <Modal id="user-modal" title="ข้อมูลผู้ใช้งาน" onClose={() => setShowModal(false)} size="md">
+                    <form onSubmit={handleSubmit}>
+                        <div className="mb-4">
+                            <label className="block mb-2">Email</label>
+                            <input type="email" className="form-input" value={email}
+                                onChange={e => setEmail(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className="mb-4">
+                            <label className="block mb-2">Username</label>
+                            <input type="text" className="form-input" value={username}
+                                onChange={e => setUsername(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className="mb-4">
+                            <label className="block mb-2">Password</label>
+                            <input type="password" className="form-input"
+                                onChange={e => setPassword(e.target.value)}
+                            />
+                        </div>
+                        <div className="mb-4">
+                            <label className="block mb-2">ระดับการใช้งาน</label>
+                            <select className="form-input" value={role}
+                                onChange={e => setRole(e.target.value)}
+                            >
+                                <option value="employee">Employee</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div className="flex justify-end gap-2">
+                            <button type="button" onClick={() => setShowModal(false)}
+                                className="modal-btn modal-btn-cancel">
+                                <i className="fas fa-times mr-2"></i>
+                                ยกเลิก
+                            </button>
+                            <button type="submit" className="modal-btn modal-btn-submit">
+                                <i className="fas fa-check mr-2"></i>
+                                บันทึก
+                            </button>
+                        </div>
+                    </form>
+                </Modal>
+            )}
+        </div>
+    )
+}
