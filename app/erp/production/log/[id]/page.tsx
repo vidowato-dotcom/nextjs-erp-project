@@ -231,7 +231,7 @@ export default function ProductionLogPage() {
                              <label>จำนวน</label>
                              <input type="number" value={qty} onChange={(e) => setQty(Number(e.target.value))} />
                         </div>
-                        <div className="mt-2">
+                        <div className="mt-2 mb-3">
                             <label>หมายเหตุ</label>
                             <input type="text" value={remark} onChange={(e) => setRemark(e.target.value)} />
                         </div>

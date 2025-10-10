@@ -55,11 +55,6 @@ export default function SalePage() {
                 
                 const data: ProductionInterface[] = response.data
                 setProductions(data)
-
-                // Exclude products already present in salesTemps by id
-                setProductionsFilter(
-                    data.filter(p => !salesTemps.some(s => s.production.id === p.id))
-                )
             }
         } catch (error) {
             console.log(error)
@@ -68,6 +63,10 @@ export default function SalePage() {
 
     const handleOpenProductionModal = () => {
         setShowProductionModal(true)
+        // Exclude products already present in salesTemps by id
+        setProductionsFilter(
+            productions.filter(p => !salesTemps.some(s => s.production.id === p.id))
+        )
     }
 
     const handleCloseProductionModal = () => {
@@ -318,9 +317,9 @@ export default function SalePage() {
                 <div className="flex gap-2">
                     <input type="text" placeholder="กรอกชื่อสินค้า" className="form-input"
                      onChange={(e) => setProductSearch(e.target.value)} />
-                    <button className="button" onClick={handleOpenProductionModal}>
-                        <i className="fas fa-search mr-3"></i>
-                        ค้นหา
+                    <button className="button-add" onClick={handleOpenProductionModal}>
+                        <i className="fas fa-plus mr-3"></i>
+                        เพิ่มสินค้า
                     </button>
                 </div>
                 <div className="flex justify-end">

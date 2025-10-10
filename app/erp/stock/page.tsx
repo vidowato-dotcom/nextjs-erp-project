@@ -62,7 +62,6 @@ export default function StockPage() {
                 changeProduction(response.data[0].id)
             }
         } catch (error) {
-            console.log(error)
             Swal.fire({
                 icon: 'error',
                 title: 'Error',
@@ -83,7 +82,6 @@ export default function StockPage() {
                 setStores(response.data)
             }
         } catch (error) {
-            console.log(error)
             Swal.fire({
                 icon: 'error',
                 title: 'Error',
@@ -100,12 +98,10 @@ export default function StockPage() {
         }
         try {
             const response = await axios.get(url, { headers })
-            console.log(response.data)
             if (response.status === 200) {
                 setStoreImports(response.data)
             }
         } catch (error) {
-            console.log(error)
             Swal.fire({
                 icon: 'error',
                 title: 'Error',
@@ -126,7 +122,6 @@ export default function StockPage() {
                 setTransferStore(response.data)
             }
         } catch (error) {
-            console.log(error)
             Swal.fire({
                 icon: 'error',
                 title: 'Error',
@@ -240,7 +235,6 @@ export default function StockPage() {
                 fetchStores()
             }
         } catch (error) {
-            console.log(error)
             Swal.fire({
                 icon: 'error',
                 title: 'Error',
@@ -274,7 +268,6 @@ export default function StockPage() {
                     fetchStores()
                 }
             } catch (error) {
-                console.log(error)
                 Swal.fire({
                     icon: 'error',
                     title: 'Error',
@@ -305,10 +298,8 @@ export default function StockPage() {
                 setTotalProductionLog(response.data.TotalProductionLog)
                 setTotalProductionLoss(response.data.TotalProductionLoss)
                 setTotalProductionFree(response.data.TotalProductionLog - response.data.TotalProductionLoss)
-                console.log(response.data)
             }
         } catch (error) {
-            console.log(error)
             Swal.fire({
                 icon: 'error',
                 title: 'Error',
@@ -347,7 +338,6 @@ export default function StockPage() {
                 closeModalImport()
             }
         } catch (error) {
-            console.log(error)
             Swal.fire({
                 icon: 'error',
                 title: 'Error',
@@ -396,6 +386,7 @@ export default function StockPage() {
             remark: remarkTransfer,
             createAt: transferDate.toISOString()
         }
+        console.log(payload)
         const headers = {
             'Authorization': 'Bearer ' + token
         }
@@ -411,7 +402,6 @@ export default function StockPage() {
             }
         }
         catch (error) {
-            console.log(error)
             Swal.fire({
                 icon: 'error',
                 title: 'Error',
@@ -440,7 +430,6 @@ export default function StockPage() {
                     fetchTransferHistory()
                 }
             } catch (error) {
-                console.log(error)
                 Swal.fire({
                     icon: 'error',
                     title: 'Error',

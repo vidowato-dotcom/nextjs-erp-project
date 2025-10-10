@@ -182,7 +182,7 @@ export default function billSales() {
         </div>
 
         {showModal && (
-            <Modal title="รายการบิลขาย" size="xl" onClose={handleCloseModal}>
+            <Modal title="รายการบิลขาย" size="2xl" onClose={handleCloseModal}>
                 <div className="table-container">
                     <table className="table">
                         <thead>
